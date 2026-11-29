@@ -4,11 +4,15 @@ import { api } from "../../services/api";
 import { CropImg } from "../../components/ZoomImg";
 import ImageCropper from "./ImageCropper";
 
+// Common browser-supported image formats plus HEIC/HEIF from phones.
+// SVG is intentionally excluded because uploaded SVG can contain active content.
+const IMAGE_ACCEPT =
+  ".jpg,.jpeg,.png,.webp,.gif,.avif,.heic,.heif,.bmp,.tif,.tiff,image/jpeg,image/png,image/webp,image/gif,image/avif,image/heic,image/heif,image/bmp,image/tiff";
+
 const get = (o, p) => p.split(".").reduce((a, k) => a?.[k], o);
 const set = (o, p, v) => { const ks = p.split("."); const r = { ...o }; let c = r; ks.forEach((k, i) => { if (i === ks.length - 1) c[k] = v; else { c[k] = { ...c[k] }; c = c[k]; } }); return r; };
 const clean = (a) => a.split("\n").map((x) => x.trim()).filter(Boolean);
 const strip = (o) => { const { _id, ...r } = o || {}; return r; };
-// API shape <-> editable text
 const toDraft = (fields, item) => fields.reduce((d, f) => { let v = get(item, f.name);
   if (f.type === "tags") v = (v || []).join(", "); else if (f.type === "lines") v = (v || []).join("\n"); else if (f.type === "pairs") v = (v || []).map((x) => `${x.label} | ${x.url}`).join("\n");
   else if (f.type === "rows") v = (v || []).map(strip); else if (f.type === "checkbox") v = !!v; else v = v ?? "";
@@ -20,7 +24,6 @@ const fromDraft = (fields, d) => fields.reduce((o, f) => { let v = get(d, f.name
   else if (f.type === "number") v = v === "" ? undefined : Number(v);
   return v === undefined ? o : set(o, f.name, v); }, {});
 
-// Single image: upload, then Adjust (crop / zoom / focus). The original is kept; only the framing is saved.
 export function ImageField({ value, onChange, label, aspect = "4/3" }) {
   const [busy, setBusy] = useState(false); const [err, setErr] = useState(""); const [crop, setCrop] = useState(false);
   const pick = async (e) => { const f = e.target.files?.[0]; e.target.value = ""; if (!f) return; setBusy(true); setErr("");
@@ -29,13 +32,17 @@ export function ImageField({ value, onChange, label, aspect = "4/3" }) {
   return <div>
     <div className="flex flex-wrap items-start gap-4">
       <div className="w-36 shrink-0 border border-dashed" style={{ aspectRatio: aspect, borderColor: "var(--line)", color: "var(--mut)" }}>
-        {value ? <CropImg src={value} hover={false} /> : <div className="grid h-full place-items-center text-xs">No image</div>}</div>
+        {value ? <CropImg src={value} hover={false} /> : <div className="grid h-full place-items-center text-xs">No image</div>}
+      </div>
       <div className="grid gap-2">
         <label className="btn !px-4 !py-2 cursor-pointer text-sm">{busy ? <Loader2 size={16} className="animate-spin" /> : <ImagePlus size={16} />}{busy ? "Uploading…" : value ? "Replace" : "Upload"}
-          <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="sr-only" onChange={pick} disabled={busy} aria-label={`Upload ${label}`} /></label>
+          <input type="file" accept={IMAGE_ACCEPT} className="sr-only" onChange={pick} disabled={busy} aria-label={`Upload ${label}`} />
+        </label>
         {value && <button type="button" onClick={() => setCrop(true)} className={btn} style={{ borderColor: "var(--line)" }}><Crop size={15} />Adjust crop and zoom</button>}
         {value && <button type="button" onClick={() => onChange("")} className="inline-flex items-center gap-1 text-sm underline"><X size={14} />Remove</button>}
-      </div></div>
+      </div>
+    </div>
+    <p className="mt-2 text-xs" style={{ color: "var(--mut)" }}>Images: JPG, JPEG, PNG, WebP, GIF, AVIF, HEIC/HEIF, BMP and TIFF. Maximum 10 MB per image. HEIC/HEIF previews depend on browser support.</p>
     {err && <p role="alert" className="mt-2 text-sm text-red-600">{err}</p>}
     {crop && <ImageCropper url={value} aspect={aspect} onClose={() => setCrop(false)} onSave={(u) => { onChange(u); setCrop(false); }} />}
   </div>;
@@ -49,20 +56,24 @@ function Control({ f, v, onChange, id }) {
   return <input id={id} className="field" type={f.type === "number" ? "number" : f.type === "url" ? "url" : "text"} required={f.required} value={v} onChange={(e) => onChange(e.target.value)} placeholder={f.type === "url" ? "https://" : ""} />;
 }
 
-// List of sub-records (project screenshots, page sections, facts). Reorder with the arrows; `multi` adds drag-and-drop multi-upload.
 function Rows({ f, v, onChange, id }) {
   const [up, setUp] = useState(""); const [err, setErr] = useState(""); const input = useRef(null);
   const upd = (i, k, val) => onChange(v.map((r, j) => (j === i ? { ...r, [k]: val } : r)));
   const move = (i, d) => { const a = [...v]; const j = i + d; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; onChange(a); };
-  const files = async (list) => { const fs = [...list].filter((x) => x.type.startsWith("image/")); if (!fs.length) return; setErr(""); const added = [];
+  const files = async (list) => {
+    const fs = [...list].filter((x) => x.type.startsWith("image/") || /\.(jpe?g|png|webp|gif|avif|heic|heif|bmp|tiff?)$/i.test(x.name));
+    if (!fs.length) { setErr("Choose supported image files."); return; }
+    setErr(""); const added = [];
     for (const [n, file] of fs.entries()) { setUp(`Uploading ${n + 1} of ${fs.length}…`); try { added.push({ [f.multi]: (await api.upload(file)).url }); } catch (x) { setErr(`${file.name}: ${x.message}`); } }
-    setUp(""); if (added.length) onChange([...v, ...added]); };
+    setUp(""); if (added.length) onChange([...v, ...added]);
+  };
   const iconBtn = "grid h-9 w-9 place-items-center rounded-full border";
   return <div className="grid gap-3">
     {f.multi && <div onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); files(e.dataTransfer.files); }} className="grid place-items-center gap-2 border border-dashed p-5 text-center text-sm" style={{ borderColor: "var(--line)", color: "var(--mut)" }}>
       <UploadCloud size={22} aria-hidden="true" />{up || "Drag images here, or"}
       <button type="button" className="btn !px-4 !py-2 text-sm" onClick={() => input.current.click()}><ImagePlus size={16} />Choose images</button>
-      <input ref={input} type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif" className="sr-only" aria-label={`Upload ${f.label}`} onChange={(e) => { files(e.target.files); e.target.value = ""; }} /></div>}
+      <input ref={input} type="file" multiple accept={IMAGE_ACCEPT} className="sr-only" aria-label={`Upload ${f.label}`} onChange={(e) => { files(e.target.files); e.target.value = ""; }} />
+    </div>}
     {err && <p role="alert" className="text-sm text-red-600">{err}</p>}
     {v.map((row, i) => <div key={i} className="grid gap-3 border p-3" style={{ borderColor: "var(--line)", background: "var(--card)" }}>
       {f.itemFields.map((sf) => <div key={sf.name}><label className="mb-1 block text-xs font-bold" htmlFor={`${id}-${i}-${sf.name}`}>{sf.label}</label><Control f={sf} v={row[sf.name] ?? ""} onChange={(val) => upd(i, sf.name, val)} id={`${id}-${i}-${sf.name}`} /></div>)}
