@@ -64,3 +64,17 @@ button.tag { min-height:36px; padding-inline:14px; }
 [data-palette="slate"] { --dev-dark:#38BDF8; }
 [data-palette="forest"] { --dev-dark:#5FCBA4; }
 [data-palette="lime"] { --dev-dark:#7CF0C9; }
+/* Responsive About-page hero and biography controls */
+.about-hero { width: 100%; }
+.about-hero-media { min-width: 0; }
+.about-portrait-frame { position: relative; width: min(100%, 390px); margin-inline: auto; padding: 12px; }
+.about-portrait-outline { position: absolute; inset: 0; border: 1px solid var(--line); border-radius: 48% 48% 42% 42%; transform: rotate(4deg); pointer-events: none; }
+.about-portrait { position: relative; z-index: 1; border-color: var(--bg); background: var(--card); }
+.about-portrait img { object-fit: cover; object-position: center 35%; }
+.about-readmore { display: inline-flex; align-items: center; gap: .5rem; min-height: 42px; padding: .45rem 0; border-bottom: 1px solid var(--acc); color: var(--fg); font-size: .92rem; font-weight: 700; transition: color .2s ease; }
+.about-readmore:hover { color: var(--acc); }
+.about-bio-expanded { max-width: 68ch; padding: 1rem 1.1rem; border-left: 2px solid var(--acc); background: var(--card); color: var(--mut); font-size: .98rem; line-height: 1.8; }
+@media (min-width: 768px) { .about-hero { min-height: clamp(420px, 42vw, 620px); } .about-portrait-frame { max-width: 360px; } }
+@media (min-width: 1280px) { .about-hero { min-height: 540px; } }
+@media (max-width: 767px) { .about-hero { gap: 2rem; } .about-hero-media { width: min(72vw, 270px); } .about-portrait-frame { padding: 9px; } .about-bio-expanded { font-size: .93rem; } }
+@media (max-width: 380px) { .about-hero-media { width: min(78vw, 230px); } }
