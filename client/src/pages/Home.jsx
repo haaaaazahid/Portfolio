@@ -9,21 +9,24 @@ import ProjectCard from "../components/ProjectCard";
 import useMedia from "../hooks/useMedia";
 
 const ease = [0.76, 0, 0.24, 1];
+const BIO_TOGGLE_MIN_LENGTH = 280;
 
 export default function Home() {
   const { data: profile } = useApi(() => api.profile.get(), []);
   const projects = useApi(() => api.projects.list(), []);
   const milestones = useApi(() => api.milestones.list(), []);
   const [hover, setHover] = useState(0);
+  const [bioOpen, setBioOpen] = useState(false);
   const reducedMotion = useReducedMotion();
-  const wide = useMedia("(min-width: 768px)");
+  // Hover-grow only on large screens that actually have a mouse (not iPad / phones)
+  const canGrow = useMedia("(min-width: 1024px) and (hover: hover)");
 
   const featured = (projects.data || [])
     .filter((project) => project.featured && project.category !== "Research")
     .slice(0, 2);
 
   const grow = (index) =>
-    reducedMotion || !wide || !hover
+    reducedMotion || !canGrow || !hover
       ? 1
       : hover === index
         ? 1.45
@@ -36,8 +39,7 @@ export default function Home() {
       style: { background: "var(--da-bg)", color: "var(--da-fg)" },
       accent: "var(--da-acc)",
       title: ["The", "Coach"],
-      intro:
-        profile?.coachIntro ||
+      intro: profile?.coachIntro ||
         "Calisthenics, kickboxing and strength-focused coaching built around movement quality and consistent practice.",
       action: "Explore coaching",
       heading: "font-cond font-black uppercase",
@@ -48,16 +50,19 @@ export default function Home() {
       style: { background: "var(--db-bg)", color: "var(--db-fg)" },
       accent: "var(--db-acc)",
       title: ["The", "Developer"],
-      intro:
-        profile?.devIntro ||
+      intro: profile?.devIntro ||
         "Computer science, software development and building practical digital products.",
       action: "Explore development",
       heading: "font-serif italic",
     },
   ];
 
+  const bio = (profile?.bio || "").trim();
+  const bioIsLong = bio.length > BIO_TOGGLE_MIN_LENGTH;
+  const bioCollapsed = bioIsLong && !bioOpen;
+
   return (
-    <div>
+    <div className="home-page">
       <Helmet>
         <meta
           name="description"
@@ -65,7 +70,7 @@ export default function Home() {
         />
       </Helmet>
 
-      <section className="relative flex min-vh flex-col md:flex-row">
+      <section className="home-hero relative flex flex-col md:flex-row">
         <div
           className="pointer-events-none z-[5] w-full px-[22px] pt-[90px] md:absolute md:left-1/2 md:top-[104px] md:w-[90%] md:-translate-x-1/2 md:!bg-transparent md:p-0 md:text-center md:!text-white md:mix-blend-difference"
           style={{ background: "var(--da-bg)", color: "var(--da-fg)" }}
@@ -73,7 +78,9 @@ export default function Home() {
           <b className="block font-cond text-[clamp(28px,5vw,64px)] font-black leading-[.95]">
             {profile?.name || "MOHD ZAHID SHAIKH"}
           </b>
-          {profile?.tagline || "Two worlds. One identity."}
+          <span className="block text-sm sm:text-base">
+            {profile?.tagline || "Two worlds. One identity."}
+          </span>
         </div>
 
         {doors.map((door) => (
@@ -82,7 +89,7 @@ export default function Home() {
             animate={{ flexGrow: grow(door.i) }}
             transition={{ duration: 0.7, ease }}
             style={{ flexBasis: 0, ...door.style }}
-            className="min-w-0 flex-none md:flex-auto"
+            className="min-w-0 flex-none overflow-hidden md:flex-auto"
             onMouseEnter={() => setHover(door.i)}
             onMouseLeave={() => setHover(0)}
             onFocus={() => setHover(door.i)}
@@ -90,14 +97,18 @@ export default function Home() {
           >
             <Link
               to={door.to}
-              className="flex min-vh-half h-full flex-col justify-end px-5 pb-9 pt-24 sm:px-8 md:pb-12 2xl:px-14 2xl:pb-16"
+              className="home-door flex h-full flex-col justify-end px-5 pb-9 pt-24 sm:px-8 md:pb-12 md:pt-56 lg:px-10 2xl:px-14 2xl:pb-16"
             >
-              <h2 className={`${door.heading} text-[clamp(54px,9vw,190px)] leading-[.85]`}>
+              <h2
+                className={`${door.heading} text-[clamp(52px,14vw,96px)] leading-[.85] md:text-[clamp(46px,7.5vw,170px)] 2xl:text-[clamp(46px,9vw,190px)]`}
+              >
                 {door.title[0]}
                 <br />
                 {door.title[1]}
               </h2>
-              <p className="mt-4 max-w-[34ch]">{door.intro}</p>
+              <p className="mt-4 max-w-[34ch] text-base md:text-[clamp(15px,1.5vw,19px)]">
+                {door.intro}
+              </p>
               <span
                 className="mt-5 self-start border-b-2 pb-[3px] font-bold"
                 style={{ borderColor: door.accent }}
@@ -109,27 +120,60 @@ export default function Home() {
         ))}
       </section>
 
-      <section className="wrap sec">
-        {profile?.bio && (
-          <Reveal>
-            <p className="max-w-[28ch] font-serif text-[clamp(28px,4vw,48px)] leading-[1.15]">
-              {profile.bio}
-            </p>
-          </Reveal>
-        )}
-        <div className="mt-6 flex flex-wrap gap-3">
-          <Magnetic>
-            <Link to="/about" className="btn">About me</Link>
-          </Magnetic>
-          <Link to="/contact" className="btn">Get in touch</Link>
-        </div>
-      </section>
+      {bio && (
+        <section className="wrap sec">
+          <div className="home-bio-panel">
+            <div className="home-bio-copy">
+              <p className="home-eyebrow">A little about me</p>
+              <h2 className="home-bio-heading">
+                Two fields. One approach.
+              </h2>
+              <p
+                id="home-bio-text"
+                className="home-bio-preview"
+                data-collapsed={bioCollapsed ? "true" : "false"}
+              >
+                {bio}
+              </p>
+
+              {bioIsLong && (
+                <button
+                  type="button"
+                  className="home-readmore"
+                  onClick={() => setBioOpen((open) => !open)}
+                  aria-expanded={bioOpen}
+                  aria-controls="home-bio-text"
+                >
+                  {bioOpen ? "Show less" : "Read more"}
+                  <span className="home-readmore-icon" aria-hidden="true">↓</span>
+                </button>
+              )}
+
+              <div className="home-bio-actions">
+                <Magnetic>
+                  <Link to="/about" className="btn">
+                    About me <span aria-hidden="true">↗</span>
+                  </Link>
+                </Magnetic>
+                <Link to="/contact" className="home-text-link">
+                  Get in touch <span aria-hidden="true">↗</span>
+                </Link>
+              </div>
+            </div>
+            <div className="home-bio-aside" aria-hidden="true">
+              <span>COACH</span>
+              <span className="home-bio-plus">+</span>
+              <span>DEVELOPER</span>
+            </div>
+          </div>
+        </section>
+      )}
 
       {(milestones.data || []).length > 0 && (
         <section className="wrap sec">
           <h2 className="h-sec">The journey so far</h2>
           <ol
-            className="m-0 grid list-none gap-0 border-t p-0 sm:grid-cols-2"
+            className="m-0 grid list-none gap-0 border-t p-0 sm:grid-cols-2 lg:grid-cols-3"
             style={{ borderColor: "var(--line)" }}
           >
             {milestones.data.slice(0, 6).map((item, index) => (
