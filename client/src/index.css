@@ -78,3 +78,138 @@ button.tag { min-height:36px; padding-inline:14px; }
 @media (min-width: 1280px) { .about-hero { min-height: 540px; } }
 @media (max-width: 767px) { .about-hero { gap: 2rem; } .about-hero-media { width: min(72vw, 270px); } .about-portrait-frame { padding: 9px; } .about-bio-expanded { font-size: .93rem; } }
 @media (max-width: 380px) { .about-hero-media { width: min(78vw, 230px); } }
+/* Perfect circular profile portrait */
+.about-portrait-frame {
+  width: min(100%, 360px);
+  aspect-ratio: 1 / 1;
+  padding: 10px;
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+
+.about-portrait-outline {
+  inset: 0;
+  border-radius: 50%;
+  transform: none;
+}
+
+.about-portrait {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 1 / 1 !important;
+  border-radius: 50% !important;
+  overflow: hidden;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, .12);
+}
+
+.about-portrait img {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 1 / 1 !important;
+  object-fit: cover;
+  object-position: center 35%;
+  border-radius: 50% !important;
+}
+
+
+/* Homepage biography: responsive editorial layout */
+.home-bio-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1.5rem, 4vw, 4rem);
+  align-items: end;
+  max-width: 1120px;
+  margin-inline: auto;
+}
+
+.home-bio-copy {
+  min-width: 0;
+  max-width: 70ch;
+}
+
+.home-eyebrow {
+  margin: 0 0 .75rem;
+  color: var(--acc);
+  font-size: .78rem;
+  font-weight: 800;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+
+.home-bio-heading {
+  margin: 0;
+  max-width: 14ch;
+  font: 400 clamp(2.2rem, 5.5vw, 5rem)/.98 "Big Shoulders Display", "Hanken Grotesk", sans-serif;
+  letter-spacing: -.025em;
+}
+
+.home-bio-preview {
+  max-width: 62ch;
+  margin: 1.25rem 0 0;
+  color: var(--mut);
+  font-size: clamp(1rem, 1.35vw, 1.2rem);
+  line-height: 1.8;
+}
+
+.home-bio-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  margin-top: 1.5rem;
+}
+
+.home-text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  min-height: 44px;
+  font-weight: 700;
+  border-bottom: 1px solid var(--line);
+  transition: color .2s ease, border-color .2s ease;
+}
+
+.home-text-link:hover {
+  color: var(--acc);
+  border-color: var(--acc);
+}
+
+.home-bio-aside {
+  display: none;
+  align-items: center;
+  justify-content: flex-end;
+  gap: .6rem;
+  color: var(--mut);
+  font-size: .75rem;
+  font-weight: 800;
+  letter-spacing: .18em;
+  white-space: nowrap;
+}
+
+.home-bio-plus {
+  color: var(--acc);
+  font-size: 1.4rem;
+  font-weight: 400;
+}
+
+@media (min-width: 768px) {
+  .home-bio-panel {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .home-bio-aside {
+    display: flex;
+    padding-bottom: .45rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .home-bio-actions {
+    align-items: flex-start;
+    gap: .85rem;
+  }
+
+  .home-bio-actions .btn {
+    padding: .8rem 1.1rem;
+  }
+}
