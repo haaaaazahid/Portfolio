@@ -1,3 +1,4 @@
+
 import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { api } from "../services/api";
@@ -6,113 +7,27 @@ import { ease } from "./ui";
 const NAME = ["MOHD", "ZAHID", "SHAIKH"];
 
 const rep = {
-  duration: 1.8,
+  duration: 2.5,
   ease: "easeInOut",
   repeat: Infinity,
-  repeatDelay: 0.2,
 };
 
 function Athlete() {
   return (
-    <svg
-      viewBox="0 0 220 220"
-      className="h-auto max-h-[42svh] w-[62%] max-w-[240px]"
-      fill="none"
-      strokeWidth="5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      {/* Shoulder and upper arm */}
-      <path
-        d="M42 165 C45 137 61 111 88 101 C103 96 117 104 121 119"
-        stroke="var(--da-fg)"
-        strokeWidth="12"
-      />
-
-      {/* Bicep muscle */}
-      <path
-        d="M83 112 C91 92 111 89 126 103 C137 113 132 132 119 141 C105 150 88 137 83 112Z"
-        fill="var(--da-acc)"
-        fillOpacity="0.16"
-        stroke="var(--da-acc)"
-        strokeWidth="4"
-      />
-
-      {/* Elbow */}
-      <circle
-        cx="119"
-        cy="119"
-        r="7"
-        fill="var(--da-acc)"
-        stroke="none"
-      />
-
-      {/* Animated forearm and dumbbell */}
-      <motion.g
-        style={{
-          transformBox: "view-box",
-          transformOrigin: "119px 119px",
-        }}
-        animate={{ rotate: [35, -42, 35] }}
-        transition={rep}
-      >
-        {/* Forearm */}
-        <path
-          d="M119 119 L157 157"
-          stroke="var(--da-fg)"
-          strokeWidth="12"
-        />
-
-        {/* Wrist */}
-        <path
-          d="M153 153 L164 164"
-          stroke="var(--da-acc)"
-          strokeWidth="9"
-        />
-
-        {/* Dumbbell handle */}
-        <path
-          d="M164 164 L190 190"
-          stroke="var(--da-fg)"
-          strokeWidth="6"
-        />
-
-        {/* Dumbbell weights */}
-        <path
-          d="M157 157 L168 146 L180 158 L169 169 Z"
-          fill="var(--da-acc)"
-          stroke="var(--da-acc)"
-          strokeWidth="3"
-        />
-
-        <path
-          d="M184 184 L195 173 L207 185 L196 196 Z"
-          fill="var(--da-acc)"
-          stroke="var(--da-acc)"
-          strokeWidth="3"
-        />
-      </motion.g>
-
-      {/* Decorative movement lines */}
-      <g
-        stroke="var(--da-acc)"
-        strokeWidth="2"
-        opacity="0.5"
-      >
-        <path d="M27 91 L16 80" />
-        <path d="M37 77 L29 63" />
-        <path d="M51 68 L47 52" />
-      </g>
-
-      {/* Ground line */}
-      <path
-        d="M35 198 H185"
-        stroke="var(--da-fg)"
-        strokeWidth="2"
-        opacity="0.25"
-      />
-    </svg>
+    <motion.img
+      src="/coach-icon.png"
+      alt="Coach fitness emblem holding a dumbbell"
+      className="h-auto max-h-[42svh] w-[75%] max-w-[320px] object-contain"
+      initial={{ opacity: 0, scale: 0.92 }}
+      animate={{
+        opacity: 1,
+        scale: [1, 1.025, 1],
+      }}
+      transition={{
+        opacity: { duration: 0.8 },
+        scale: rep,
+      }}
+    />
   );
 }
 
@@ -187,7 +102,6 @@ const Scene = ({ children, label, color, delay }) => (
     transition={{ duration: 0.9, ease, delay }}
   >
     {children}
-
     <span
       className="font-cond text-[clamp(14px,2.4vw,22px)] font-extrabold uppercase tracking-[.22em]"
       style={{ color }}
@@ -249,7 +163,6 @@ export default function Intro({ onReveal, onDone }) {
     ];
 
     const k = (e) => e.key === "Escape" && skip();
-
     addEventListener("keydown", k);
 
     return () => {
