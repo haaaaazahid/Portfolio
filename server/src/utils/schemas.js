@@ -7,7 +7,7 @@ const long = (n = 6000) => z.string().trim().max(n).default("");
 const lines = z.array(z.string().trim().min(1).max(300)).max(60).default([]);
 const loc = z.string().trim().max(400).refine((v) => !v || /^(https?:\/\/|\/)/.test(v), "Use an uploaded image or an http(s) link.").default("");
 const media = z.array(z.object({ url: loc, kind: text(30), caption: text(300), alt: text(300) })).max(60).default([]);
-const list = z.array(z.string().trim().min(1).max(60)).max(30).default([]);
+const list = z.array(z.string().trim().min(1)).max(30).default([]);
 
 module.exports = {
   login: z.object({ email: z.string().trim().toLowerCase().email(), password: z.string().min(1).max(200) }),
